@@ -1,0 +1,33 @@
+name: ci
+
+# There is no build step in this repository: the product is one HTML file
+# served as-is. CI extracts and tests the pure diff core from that file,
+# and checks the file stays self-contained. The house-style check is a
+# separate workflow, so a failure of the standard is visibly different
+# from a failure of the code.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Test
+        run: node tests/pixel-diff.test.mjs
